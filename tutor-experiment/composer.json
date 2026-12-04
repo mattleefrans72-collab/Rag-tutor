@@ -1,5 +1,7 @@
 {
     "require": {
-        "symfony/http-client": "^8.1"
+        "symfony/http-client": "^8.1",
+        "symfony/dom-crawler": "^8.1",
+        "symfony/css-selector": "^8.1"
     }
 }
