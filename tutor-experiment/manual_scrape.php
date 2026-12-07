@@ -6,45 +6,14 @@ use Illuminate\Queue\Middleware\Skip;
 use Symfony\Component\DomCrawler\Crawler;
 use Symfony\Component\HttpClient\HttpClient;
 
+function cleanScript(Crawler $page): Crawler {
+  foreach ($page->filter('script, style, noscript, template') as $node) {
+    $node->parentNode->removeChild($node);
+  }
+  return $page;
+}
 
 $url = 'https://developers.google.com/machine-learning/crash-course/linear-regression';
-
-$client = HttpClient::create();
-
-$response = $client->request('GET', $url);
-
-$statusCode = $response->getStatusCode();
-// $statusCode = 200
-$contentType = $response->getHeaders()['content-type'][0];
-// $contentType = 'application/json'
-
-$html = $response->getContent();
-
-$crawler = new Crawler($html);
-
-$titleNode = $crawler->filter('h1.devsite-page-title');
-$contentNode = $crawler->filter('.devsite-article-body');  //core content
-
-$titleCount = $titleNode->count();
-$contentCount = $contentNode->count();
-
-if ($titleCount !== 1) {
-  throw new RuntimeException(
-    "Expected exactly one title node, found {$titleCount}."
-  );
-}
-if ($contentCount !== 1) {
-  throw new RuntimeException(
-    "Expected exactly one content node, found {$titleCount}."
-  );
-}
-
-$selectedText = trim($contentNode->text('', true));
-$characterCount = mb_strlen($selectedText);
-$preview = mb_substr($selectedText, 0, 500);
-$title = trim($titleNode->getNode(0)->firstChild->textContent);
-
-echo walk($contentNode);
 
 function getMetaAttribute(Crawler $crawler, string $selector, string $attribute = ''): ?string {
   $nodes = $crawler->filter($selector);

@@ -3,7 +3,7 @@
 use Symfony\Component\DomCrawler\Crawler;
 
 
-function contextChunk(String $html): Generator {
+function contextChunk(String $html, Int $maxBytes = 3000): Generator {
   $promptPage = new Crawler($html);
   // filter the main content or body
   $scope = $promptPage->filter('main, [role="main"]');
@@ -13,8 +13,8 @@ function contextChunk(String $html): Generator {
 
   $root = $scope->getNode(0);
 
-  foreach (chunkHtml($root) as $chunk) {
-    // Use $message as the 'content' of one Ollama request per chunk.
+  foreach (chunkHtml($root, $maxBytes) as $chunk) {
+    // Use $message as the 'content' of one Ollama request per chunk
     $message = json_encode($chunk, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_THROW_ON_ERROR);
 
     yield $message;
